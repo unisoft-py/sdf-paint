@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Рисовалка с живым SDF: нарисуйте фигуру и сохраните поле расстояний в PNG">
+    <meta name="description" content="Drawing tool with a live SDF: draw a shape and save its distance field as a PNG">
 
     <title>SDF Paint</title>
     <link rel="stylesheet" href="sdf-paint.css">
@@ -14,119 +14,119 @@
 <main id="sdf-paint" class="sdfp" data-worker-url="sdf-worker.js">
     <header class="sdfp-header">
         <h1 class="sdfp-title">SDF Paint</h1>
-        <p class="sdfp-lead">Рисуйте белым по чёрному, справа сразу видно поле расстояний (SDF).
-            Всё считается в браузере, рисунок никуда не отправляется.</p>
+        <p class="sdfp-lead">Draw a shape in white on black and watch its signed distance field (SDF) appear on the right.
+            Everything is computed in your browser, the drawing is never sent anywhere.</p>
     </header>
 
-    <noscript><p class="sdfp-message sdfp-message-error">Для работы нужен JavaScript.</p></noscript>
+    <noscript><p class="sdfp-message sdfp-message-error">This page needs JavaScript.</p></noscript>
 
     <div class="sdfp-toolbar">
-        <div class="sdfp-group" role="group" aria-label="Инструмент">
+        <div class="sdfp-group" role="group" aria-label="Tool">
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="tool" data-tool="brush" aria-pressed="true"
-                    aria-label="Кисть" aria-keyshortcuts="B" title="Кисть (B)">
+                    aria-label="Brush" aria-keyshortcuts="B" title="Brush (B)">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3.5l4.5 4.5-6.5 6.5-4.5-4.5z"/><path d="M5.5 10l-2 6.5 6.5-2"/></svg>
             </button>
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="tool" data-tool="eraser" aria-pressed="false"
-                    aria-label="Ластик" aria-keyshortcuts="E" title="Ластик (E)">
+                    aria-label="Eraser" aria-keyshortcuts="E" title="Eraser (E)">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13l8-8 6 6-5.5 5.5H6.5z"/><path d="M7 9l6 6"/><path d="M11.5 16.5H17"/></svg>
             </button>
             <span class="sdfp-sep" aria-hidden="true"></span>
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="tool" data-tool="line" aria-pressed="false"
-                    aria-label="Линия" aria-keyshortcuts="L" title="Линия (L), с Shift шаг 45°">
+                    aria-label="Line" aria-keyshortcuts="L" title="Line (L), hold Shift for 45° steps">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16L16 4"/></svg>
             </button>
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="tool" data-tool="rect" aria-pressed="false"
-                    aria-label="Прямоугольник" aria-keyshortcuts="R" title="Прямоугольник (R), с Shift квадрат">
+                    aria-label="Rectangle" aria-keyshortcuts="R" title="Rectangle (R), hold Shift for a square">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="5" width="13" height="10"/></svg>
             </button>
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="tool" data-tool="ellipse" aria-pressed="false"
-                    aria-label="Эллипс" aria-keyshortcuts="O" title="Эллипс (O), с Shift круг">
+                    aria-label="Ellipse" aria-keyshortcuts="O" title="Ellipse (O), hold Shift for a circle">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="7" ry="5"/></svg>
             </button>
         </div>
-        <div class="sdfp-group" role="group" aria-label="Фигуры">
+        <div class="sdfp-group" role="group" aria-label="Shapes">
             <button type="button" class="sdfp-btn sdfp-btn-small" data-sdfp="shape-mode" data-mode="fill" aria-pressed="true"
-                    title="Линия, прямоугольник и эллипс заливают белым">Заливка</button>
+                    title="Line, rectangle and ellipse fill with white">Fill</button>
             <button type="button" class="sdfp-btn sdfp-btn-small" data-sdfp="shape-mode" data-mode="cut" aria-pressed="false"
-                    title="Линия, прямоугольник и эллипс вырезают чёрным">Вырезание</button>
+                    title="Line, rectangle and ellipse cut out with black">Cut</button>
         </div>
         <div class="sdfp-group sdfp-field">
-            <label for="sdfp-brush" title="Размер кисти, ластика и толщина линии. Клавиши [ и ]">Размер</label>
+            <label for="sdfp-brush" title="Brush and eraser size, line thickness. Keys [ and ]">Size</label>
             <input id="sdfp-brush" type="range" min="1" max="200" value="40" data-sdfp="brush-range"
                    aria-keyshortcuts="[ ]">
-            <input type="number" min="1" max="200" value="40" aria-label="Размер кисти, px" data-sdfp="brush-number">
+            <input type="number" min="1" max="200" value="40" aria-label="Brush size, px" data-sdfp="brush-number">
             <span class="sdfp-unit">px</span>
         </div>
-        <div class="sdfp-group" role="group" aria-label="История">
+        <div class="sdfp-group" role="group" aria-label="History">
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="undo" disabled
-                    aria-label="Отменить" aria-keyshortcuts="Control+Z Meta+Z" title="Отменить (Ctrl+Z)">
+                    aria-label="Undo" aria-keyshortcuts="Control+Z Meta+Z" title="Undo (Ctrl+Z)">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4L3.5 8l4 4"/><path d="M3.5 8H12a4.5 4.5 0 010 9H8"/></svg>
             </button>
             <button type="button" class="sdfp-btn sdfp-icon" data-sdfp="redo" disabled
-                    aria-label="Повторить" aria-keyshortcuts="Control+Shift+Z Control+Y Meta+Shift+Z"
-                    title="Повторить (Ctrl+Shift+Z или Ctrl+Y)">
+                    aria-label="Redo" aria-keyshortcuts="Control+Shift+Z Control+Y Meta+Shift+Z"
+                    title="Redo (Ctrl+Shift+Z or Ctrl+Y)">
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l4 4-4 4"/><path d="M16.5 8H8a4.5 4.5 0 000 9h4"/></svg>
             </button>
         </div>
-        <div class="sdfp-group" role="group" aria-label="Холст">
-            <button type="button" class="sdfp-btn" data-sdfp="clear">Очистить</button>
-            <button type="button" class="sdfp-btn" data-sdfp="invert">Инвертировать</button>
-            <button type="button" class="sdfp-btn" data-sdfp="load" title="PNG, JPG или WebP. Можно перетащить файл на холст">Загрузить…</button>
+        <div class="sdfp-group" role="group" aria-label="Canvas">
+            <button type="button" class="sdfp-btn" data-sdfp="clear">Clear</button>
+            <button type="button" class="sdfp-btn" data-sdfp="invert">Invert</button>
+            <button type="button" class="sdfp-btn" data-sdfp="load" title="PNG, JPG or WebP. You can also drop a file on the canvas">Load…</button>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-sdfp="file" hidden>
         </div>
     </div>
 
     <section class="sdfp-import" data-sdfp="import" aria-labelledby="sdfp-import-title" hidden>
-        <h2 class="sdfp-panel-title" id="sdfp-import-title">Загруженная картинка</h2>
+        <h2 class="sdfp-panel-title" id="sdfp-import-title">Loaded picture</h2>
         <div class="sdfp-import-row">
             <fieldset class="sdfp-fieldset">
-                <legend>Маска по</legend>
-                <label><input type="radio" name="sdfp-import-source" value="luma" data-sdfp="import-source" checked> яркости</label>
-                <label><input type="radio" name="sdfp-import-source" value="alpha" data-sdfp="import-source"> прозрачности</label>
+                <legend>Mask by</legend>
+                <label><input type="radio" name="sdfp-import-source" value="luma" data-sdfp="import-source" checked> brightness</label>
+                <label><input type="radio" name="sdfp-import-source" value="alpha" data-sdfp="import-source"> transparency</label>
             </fieldset>
             <div class="sdfp-field">
-                <label for="sdfp-import-threshold">Порог</label>
+                <label for="sdfp-import-threshold">Threshold</label>
                 <input id="sdfp-import-threshold" type="range" min="1" max="255" value="128" data-sdfp="threshold-range">
-                <input type="number" min="1" max="255" value="128" aria-label="Порог, 1–255" data-sdfp="threshold-number">
+                <input type="number" min="1" max="255" value="128" aria-label="Threshold, 1–255" data-sdfp="threshold-number">
             </div>
             <div class="sdfp-group">
-                <button type="button" class="sdfp-btn sdfp-btn-primary" data-sdfp="import-done">Готово</button>
-                <button type="button" class="sdfp-btn" data-sdfp="import-cancel">Отменить загрузку</button>
+                <button type="button" class="sdfp-btn sdfp-btn-primary" data-sdfp="import-done">Done</button>
+                <button type="button" class="sdfp-btn" data-sdfp="import-cancel">Cancel loading</button>
             </div>
         </div>
-        <p class="sdfp-note">Фигурой становится всё, что ярче (или непрозрачнее) порога. Нужно наоборот: после «Готово» нажмите «Инвертировать».</p>
+        <p class="sdfp-note">Everything brighter (or more opaque) than the threshold becomes the shape. For the opposite, click Invert after Done.</p>
     </section>
 
     <div class="sdfp-stage">
         <section class="sdfp-panel" aria-labelledby="sdfp-draw-title">
-            <h2 class="sdfp-panel-title" id="sdfp-draw-title">Рисунок</h2>
+            <h2 class="sdfp-panel-title" id="sdfp-draw-title">Drawing</h2>
             <div class="sdfp-frame" data-sdfp="draw-frame">
                 <canvas class="sdfp-canvas sdfp-canvas-draw" width="1024" height="1024" data-sdfp="draw"
-                        aria-label="Холст для рисования, 1024 на 1024 пикселя"></canvas>
+                        aria-label="Drawing canvas, 1024 by 1024 pixels"></canvas>
             </div>
         </section>
         <section class="sdfp-panel" aria-labelledby="sdfp-result-title">
             <div class="sdfp-panel-head">
                 <h2 class="sdfp-panel-title" id="sdfp-result-title">
-                    Результат <span class="sdfp-badge" data-sdfp="badge"></span>
+                    Result <span class="sdfp-badge" data-sdfp="badge"></span>
                 </h2>
-                <div class="sdfp-group sdfp-switch" role="group" aria-label="Вид результата">
+                <div class="sdfp-group sdfp-switch" role="group" aria-label="Result view">
                     <button type="button" class="sdfp-btn sdfp-btn-small" data-sdfp="view-mode" data-mode="sdf" aria-pressed="true">SDF</button>
-                    <button type="button" class="sdfp-btn sdfp-btn-small" data-sdfp="view-mode" data-mode="color" aria-pressed="false">В цвете</button>
+                    <button type="button" class="sdfp-btn sdfp-btn-small" data-sdfp="view-mode" data-mode="color" aria-pressed="false">Color</button>
                 </div>
             </div>
             <div class="sdfp-frame" data-sdfp="result-frame">
                 <canvas class="sdfp-canvas" width="512" height="512" data-sdfp="result"
-                        aria-label="Поле расстояний"></canvas>
-                <div class="sdfp-empty" data-sdfp="empty" hidden>Нарисуйте фигуру: у пустого холста нет края</div>
+                        aria-label="Distance field"></canvas>
+                <div class="sdfp-empty" data-sdfp="empty" hidden>Draw a shape: an empty canvas has no edge</div>
             </div>
         </section>
     </div>
-    <p class="sdfp-readout" data-sdfp="readout">Наведите на холст, чтобы увидеть расстояние до края</p>
+    <p class="sdfp-readout" data-sdfp="readout">Hover over a canvas to see the distance to the edge</p>
 
     <div class="sdfp-settings">
         <div class="sdfp-field">
-            <label for="sdfp-size">Размер результата</label>
+            <label for="sdfp-size">Result size</label>
             <select id="sdfp-size" data-sdfp="size">
                 <option value="64">64</option>
                 <option value="128">128</option>
@@ -137,57 +137,57 @@
             <span class="sdfp-unit">px</span>
         </div>
         <div class="sdfp-field">
-            <label for="sdfp-spread">Ширина поля (spread)</label>
+            <label for="sdfp-spread">Spread</label>
             <input id="sdfp-spread" type="range" min="1" max="128" value="32" data-sdfp="spread-range">
-            <input type="number" min="1" max="128" value="32" aria-label="Ширина поля, px" data-sdfp="spread-number">
+            <input type="number" min="1" max="128" value="32" aria-label="Spread, px" data-sdfp="spread-number">
             <span class="sdfp-unit">px</span>
         </div>
-        <p class="sdfp-note">Spread: сколько пикселей результата от края фигуры до чистого белого внутри и чистого чёрного снаружи.</p>
+        <p class="sdfp-note">Spread: how many result pixels it takes to go from the edge of the shape to pure white inside and pure black outside.</p>
     </div>
 
     <div class="sdfp-settings sdfp-colors" data-sdfp="colors" hidden>
         <div class="sdfp-field">
-            <label for="sdfp-fill-color">Заливка</label>
+            <label for="sdfp-fill-color">Fill</label>
             <input id="sdfp-fill-color" type="color" value="#ffffff" data-sdfp="fill-color">
         </div>
         <div class="sdfp-field">
-            <label for="sdfp-outline-color">Обводка</label>
+            <label for="sdfp-outline-color">Outline</label>
             <input id="sdfp-outline-color" type="color" value="#e38209" data-sdfp="outline-color">
-            <input type="range" min="0" max="32" value="4" aria-label="Толщина обводки" data-sdfp="outline-range">
-            <input type="number" min="0" max="32" value="4" aria-label="Толщина обводки, px" data-sdfp="outline-number">
+            <input type="range" min="0" max="32" value="4" aria-label="Outline thickness" data-sdfp="outline-range">
+            <input type="number" min="0" max="32" value="4" aria-label="Outline thickness, px" data-sdfp="outline-number">
             <span class="sdfp-unit">px</span>
         </div>
         <div class="sdfp-field">
-            <label for="sdfp-glow-color">Свечение</label>
+            <label for="sdfp-glow-color">Glow</label>
             <input id="sdfp-glow-color" type="color" value="#e38209" data-sdfp="glow-color">
-            <input type="range" min="0" max="28" value="12" aria-label="Радиус свечения" data-sdfp="glow-range">
-            <input type="number" min="0" max="28" value="12" aria-label="Радиус свечения, px" data-sdfp="glow-number">
+            <input type="range" min="0" max="28" value="12" aria-label="Glow radius" data-sdfp="glow-range">
+            <input type="number" min="0" max="28" value="12" aria-label="Glow radius, px" data-sdfp="glow-number">
             <span class="sdfp-unit">px</span>
         </div>
         <div class="sdfp-field">
-            <label for="sdfp-bg-color">Фон</label>
+            <label for="sdfp-bg-color">Background</label>
             <input id="sdfp-bg-color" type="color" value="#101010" data-sdfp="bg-color">
-            <label class="sdfp-check"><input type="checkbox" data-sdfp="bg-transparent"> прозрачный</label>
+            <label class="sdfp-check"><input type="checkbox" data-sdfp="bg-transparent"> transparent</label>
         </div>
-        <p class="sdfp-note">Обводка и свечение вместе не шире spread: дальше края в SDF нет данных.</p>
+        <p class="sdfp-note">Outline and glow together cannot be wider than the spread: the SDF has no data beyond it.</p>
     </div>
 
     <div class="sdfp-export">
         <div class="sdfp-actions">
-            <button type="button" class="sdfp-btn sdfp-btn-primary" data-sdfp="save-sdf">Сохранить SDF</button>
-            <button type="button" class="sdfp-btn" data-sdfp="save-mask">Сохранить маску</button>
-            <button type="button" class="sdfp-btn" data-sdfp="save-preview" hidden>Сохранить цветной вид</button>
+            <button type="button" class="sdfp-btn sdfp-btn-primary" data-sdfp="save-sdf">Save SDF</button>
+            <button type="button" class="sdfp-btn" data-sdfp="save-mask">Save mask</button>
+            <button type="button" class="sdfp-btn" data-sdfp="save-preview" hidden>Save color view</button>
         </div>
         <p class="sdfp-message" data-sdfp="status" role="status"></p>
         <p class="sdfp-message sdfp-message-warn" data-sdfp="edge-warning" hidden>
-            Край фигуры ближе spread к границе холста: поле там обрежется.</p>
+            The shape is closer to the canvas border than the spread: the field will be cut off there.</p>
         <p class="sdfp-message sdfp-message-warn" data-sdfp="noise-warning" hidden>
-            Браузер искажает пиксели холста (защита от отпечатков), в PNG может появиться шум.
-            Отключите защиту для этого сайта.</p>
-        <p class="sdfp-note" data-sdfp="preview-note" hidden>Цветной вид — обычная картинка для показа, а не SDF.
-            Для шейдеров и движка сохраняйте SDF.</p>
-        <p class="sdfp-note">SDF хранит данные, а не цвет. В Unity снимите у текстуры галочку sRGB,
-            в Unreal выключите sRGB. Сжатие по возможности отключите.</p>
+            Your browser distorts canvas pixels (fingerprinting protection), so the PNG may come out noisy.
+            Turn the protection off for this site.</p>
+        <p class="sdfp-note" data-sdfp="preview-note" hidden>The color view is an ordinary picture to look at, not an SDF.
+            For shaders and game engines, save the SDF.</p>
+        <p class="sdfp-note">An SDF stores data, not color. In Unity, clear the sRGB checkbox of the texture;
+            in Unreal, turn sRGB off. Turn compression off if you can.</p>
     </div>
 </main>
 </body>

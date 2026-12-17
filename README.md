@@ -7,7 +7,6 @@ game engine.
 **[Open SDF Paint](https://unisoft-py.github.io/sdf-paint/)**
 
 Nothing to install. Everything is computed in your browser, and the drawing is never sent anywhere.
-The interface is in Russian.
 
 ![A smiley drawn on the left and its distance field on the right](docs/sdf.png)
 
