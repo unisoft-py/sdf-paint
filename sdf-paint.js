@@ -417,7 +417,7 @@
       bitmap = await createImageBitmap(file);
     } catch (err) {
       console.error(err);
-      setStatus('Не удалось открыть картинку. Подходят PNG, JPG и WebP.', 'error');
+      setStatus('Could not open the picture. Use PNG, JPG or WebP.', 'error');
       return;
     }
     // Вписываем в холст целиком, по центру.
@@ -448,7 +448,7 @@
     ui.importPanel.hidden = false;
     updateHistoryButtons();
     applyImport();
-    setStatus(`Загружено: ${file.name}`);
+    setStatus(`Loaded: ${file.name}`);
   }
 
   function importSource() {
@@ -507,7 +507,7 @@
     ui.drawFrame.classList.remove('sdfp-frame-dragover');
     const file = e.dataTransfer.files[0];
     if (file && /^image\/(png|jpeg|webp)$/.test(file.type)) startImport(file);
-    else setStatus('Подходят PNG, JPG и WebP.', 'error');
+    else setStatus('Use PNG, JPG or WebP.', 'error');
   });
 
   // ---------------------------------------------------------------- расчёт
@@ -582,8 +582,8 @@
     e.preventDefault();
     worker = null;
     inflight = pending = null;
-    setStatus('Не удалось посчитать SDF. Обновите страницу.', 'error');
-    for (const w of waiters) w.reject(new Error('Расчёт SDF не работает'));
+    setStatus('Could not compute the SDF. Reload the page.', 'error');
+    for (const w of waiters) w.reject(new Error('SDF computation is not working'));
     waiters = [];
     updateBadge();
   }
@@ -599,7 +599,7 @@
   // Полный результат для текущей маски и настроек. Черновик для этого не годится.
   function waitForFull() {
     return new Promise((resolve, reject) => {
-      if (!worker) return reject(new Error('Расчёт SDF не работает. Обновите страницу.'));
+      if (!worker) return reject(new Error('SDF computation is not working. Reload the page.'));
       if (fullIsCurrent()) return resolve(lastFull);
       waiters.push({ resolve, reject });
       clearTimeout(spreadTimer);
@@ -705,7 +705,7 @@
     const color = mode === 'color';
     ui.colors.hidden = !color;
     ui.savePreview.hidden = ui.previewNote.hidden = !color;
-    ui.result.setAttribute('aria-label', color ? 'Фигура в цвете по полю расстояний' : 'Поле расстояний');
+    ui.result.setAttribute('aria-label', color ? 'The shape in color, made from the distance field' : 'Distance field');
     if (shown) renderResult(shown);
   }
 
@@ -747,16 +747,16 @@
 
   function updateBadge() {
     let text = '';
-    if (!worker) text = 'не работает';
-    else if (inflight || pending) text = 'считаю…';
-    else if (shown && shown.draft) text = 'черновик';
+    if (!worker) text = 'not working';
+    else if (inflight || pending) text = 'computing…';
+    else if (shown && shown.draft) text = 'draft';
     else if (shown && !shown.empty) text = `${shown.size}×${shown.size}, spread ${shown.spread}`;
     ui.badge.textContent = text;
   }
 
   // ---------------------------------------------------------------- расстояние под курсором
 
-  const numberFormat = new Intl.NumberFormat('ru-RU', {
+  const numberFormat = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 1, maximumFractionDigits: 1,
   });
   let pointer = null;  // { canvas, clientX, clientY }
@@ -785,10 +785,10 @@
     const x = Math.floor(u * res.size), y = Math.floor(v * res.size);
     // Черновик меньше итогового размера: переводим в пиксели результата.
     const d = res.dist[y * res.size + x] * res.targetSize / res.size;
-    const where = Math.abs(d) < 0.05 ? 'на краю' : d > 0 ? 'внутри' : 'снаружи';
+    const where = Math.abs(d) < 0.05 ? 'on the edge' : d > 0 ? 'inside' : 'outside';
     const sign = d > 0 ? '+' : d < 0 ? '−' : '';
     ui.readout.textContent =
-      `Расстояние до края: ${sign}${numberFormat.format(Math.abs(d))} px результата, ${where}`;
+      `Distance to the edge: ${sign}${numberFormat.format(Math.abs(d))} result px, ${where}`;
   }
 
   ui.result.addEventListener('pointermove', (e) => trackPointer(ui.result, e));
@@ -808,7 +808,7 @@
     canvas.getContext('2d').putImageData(img, 0, 0);
     return new Promise((resolve, reject) => {
       canvas.toBlob((blob) => {
-        if (!blob) return reject(new Error('Браузер не смог создать PNG'));
+        if (!blob) return reject(new Error('The browser could not create the PNG'));
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -826,16 +826,16 @@
   // Сохранение по полному расчёту: SDF или цветной вид того же размера.
   async function saveFromField(button, makeImage, makeName) {
     button.disabled = true;
-    setStatus('Считаю SDF…');
+    setStatus('Computing the SDF…');
     try {
       const res = await waitForFull();
       if (res.empty) {
-        setStatus('Нарисуйте фигуру: у пустого холста нет края', 'error');
+        setStatus('Draw a shape: an empty canvas has no edge', 'error');
         return;
       }
       const name = makeName(res);
       await downloadImage(makeImage(res), name);
-      setStatus(`Сохранено: ${name}`);
+      setStatus(`Saved: ${name}`);
     } catch (err) {
       console.error(err);
       setStatus(err.message, 'error');
@@ -858,7 +858,7 @@
     try {
       const name = `mask_${N}.png`;
       await downloadImage(grayImageData(fullMask(), N), name);
-      setStatus(`Сохранено: ${name}`);
+      setStatus(`Saved: ${name}`);
     } catch (err) {
       console.error(err);
       setStatus(err.message, 'error');
@@ -1025,7 +1025,7 @@
 
   // ---------------------------------------------------------------- старт
 
-  if (!worker) setStatus('Браузер не смог запустить расчёт SDF.', 'error');
+  if (!worker) setStatus('The browser could not start the SDF computation.', 'error');
   ui.noiseWarning.hidden = !canvasIsNoisy();
   updateEffectLimits();
   updateHistoryButtons();
